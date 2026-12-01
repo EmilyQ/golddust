@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>金粉知识库</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/x6.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">金粉知识库</div>
+    <label class="kb-switch">
+      <span class="sr">当前知识库</span>
+      <select id="kb-select"></select>
+    </label>
+    <button type="button" id="kb-manage-open" class="btn btn-secondary">知识库管理</button>
+    <div class="search-wrap" id="search-wrap">
+      <input id="search" type="search" placeholder="搜索" autocomplete="off" spellcheck="false">
+      <div id="search-hit-nav" class="search-hit-nav" hidden aria-label="文中命中">
+        <button type="button" id="search-hit-prev" class="search-hit-step" title="上一处命中">上一处</button>
+        <span id="search-hit-pos" class="search-hit-pos"></span>
+        <button type="button" id="search-hit-next" class="search-hit-step" title="下一处命中">下一处</button>
+      </div>
+      <select id="search-scope" aria-label="搜索范围">
+        <option value="kb">当前库</option>
+        <option value="all">全部库</option>
+      </select>
+      <div id="search-results" class="search-results" hidden></div>
+    </div>
+    <div class="top-spacer"></div>
+    <button type="button" id="open-ask-kb" class="btn btn-secondary">问我的库</button>
+    <button type="button" id="open-settings" class="btn btn-secondary">设置</button>
+    <div id="save-status" class="save-status">已保存</div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="side-actions">
+        <div class="new-split">
+          <button type="button" id="note-new" class="btn btn-primary">新建文档</button>
+          <button type="button" id="note-new-more" class="btn btn-primary new-split-more" title="更多新建选项" aria-label="更多新建选项">▾</button>
+        </div>
+        <button type="button" id="note-table-new" class="btn btn-secondary">新建多维表格</button>
+        <label class="file-btn btn btn-secondary" id="note-import-label">
+          导入文件
+          <input id="note-import" type="file" accept=".docx,.xlsx,.pdf,.png,.jpg,.jpeg,.gif" multiple>
+        </label>
+      </div>
+      <p class="import-hint">复杂排版转换可能有损，原件可随时下载。</p>
+      <div id="root-drop" class="root-drop">拖到此处，移到根层</div>
+      <div id="tree" class="tree" role="tree"></div>
+      <section class="tag-panel">
+        <div class="tag-panel-head">
+          <span>标签</span>
+          <button type="button" id="tag-clear" hidden>清除</button>
+        </div>
+        <div id="tag-list"></div>
+      </section>
+      <button type="button" id="open-trash" class="btn btn-secondary btn-sm trash-link">回收站</button>
+    </aside>
+
+    <main class="editor" id="editor">
+      <div class="empty" id="empty">
+        <p id="empty-text">先新建一个知识库，再写文档。</p>
+      </div>
+      <div class="editor-body" id="editor-body" hidden>
+        <div class="editor-head">
+          <input id="title" class="title" type="text" placeholder="标题" autocomplete="off" spellcheck="false">
+          <button type="button" id="doc-more" class="doc-more" disabled aria-label="文档菜单">…</button>
+        </div>
+        <div class="tags-editor">
+          <div id="tag-chips"></div>
+          <input id="tag-input" type="text" placeholder="标签，回车添加" autocomplete="off" spellcheck="false">
+        </div>
+        <section id="attachments-panel" class="attachments-panel" hidden>
+          <div class="attachments-head">
+            <span>附件</span>
+          </div>
+          <ul id="attachments-list" class="attachments-list"></ul>
+        </section>
+        <article id="preview" class="preview md-export-buffer" hidden aria-hidden="true"></article>
+        <div id="markdown-panes" class="panes">
+          <div class="md-toolbar" id="md-toolbar">
+            <label class="btn btn-secondary btn-sm file-btn">
+              插图
+              <input id="insert-image" type="file" accept=".png,.jpg,.jpeg,.gif">
+            </label>
+            <button type="button" id="insert-mermaid" class="btn btn-secondary btn-sm">插入图表</button>
+          </div>
+          <div class="markdown-wrap" id="markdown-wrap">
+            <div class="markdown-gutter-track" id="markdown-gutter-track">
+              <div id="line-gutter" class="line-gutter" hidden>
+                <button type="button" id="line-drag-handle" class="line-handle" aria-label="拖拽把手" title="拖拽排序（即将推出）">⠿</button>
+                <button type="button" id="line-format-btn" class="line-format-btn" aria-label="行格式">⊕</button>
+              </div>
+            </div>
+            <textarea id="body" class="markdown md-source-hidden" placeholder="Markdown 源码…" spellcheck="false" hidden></textarea>
+            <article
+              id="md-wysiwyg"
+              class="preview md-wysiwyg"
+              contenteditable="true"
+              spellcheck="false"
+              aria-label="文档正文"
+            ></article>
+          </div>
+          <nav id="preview-toc" class="preview-toc" hidden aria-label="标题导航"></nav>
+        </div>
+        <div id="board-editor" class="board-editor" hidden>
+          <div id="board-mount" class="board-mount"></div>
+        </div>
+        <div id="table-editor" class="table-editor" hidden>
+          <div class="table-view-bar">
+            <div id="table-view-tabs" class="table-view-tabs" role="tablist"></div>
+            <button type="button" id="table-view-add" class="btn btn-secondary btn-sm" title="新建视图">+ 视图</button>
+          </div>
+          <div id="table-view-config" class="table-view-config" hidden></div>
+          <div class="table-toolbar">
+            <button type="button" id="table-add-row" class="btn btn-secondary btn-sm">加行</button>
+            <button type="button" id="table-add-col" class="btn btn-secondary btn-sm">加列</button>
+            <div class="table-filter">
+              <label>筛选</label>
+              <select id="table-filter-field"></select>
+              <select id="table-filter-op">
+                <option value="eq">等于</option>
+                <option value="contains">包含</option>
+              </select>
+              <input id="table-filter-val" type="text" placeholder="值" autocomplete="off">
+              <button type="button" id="table-filter-clear" class="btn btn-secondary btn-sm">清除</button>
+            </div>
+          </div>
+          <div id="table-wrap" class="table-wrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="settings" class="settings" hidden>
+    <div class="settings-inner">
+      <div class="settings-head">
+        <h1>设置</h1>
+        <button type="button" id="settings-close" class="btn btn-secondary">返回</button>
+      </div>
+
+      <section id="settings-ai-section">
+        <h2>AI 设置</h2>
+        <p class="hint">配置 OpenAI 兼容接口（Chat Completions）。凭据保存在本机用户目录，不会写入知识库数据文件夹。</p>
+        <p id="settings-ai-status" class="hint"></p>
+        <div class="settings-ai-grid">
+          <label class="settings-ai-label">
+            <span>接口地址 (baseURL)</span>
+            <input id="settings-ai-base" type="text" spellcheck="false" autocomplete="off" placeholder="https://api.openai.com/v1">
+          </label>
+          <label class="settings-ai-label">
+            <span>模型名</span>
+            <input id="settings-ai-model" type="text" spellcheck="false" autocomplete="off" placeholder="gpt-4o-mini">
+          </label>
+          <label class="settings-ai-label">
+            <span>API Key</span>
+            <input id="settings-ai-key" type="password" spellcheck="false" autocomplete="off" placeholder="留空则不修改已保存的 Key">
+          </label>
+        </div>
+        <div class="settings-row">
+          <button type="button" id="settings-ai-save" class="btn btn-primary">保存 AI 配置</button>
+          <button type="button" id="settings-ai-clear-key" class="btn btn-secondary">清除 Key</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>数据目录</h2>
+        <p class="hint">换电脑时，把整个文件夹拷走，在这里指向新位置。当前选择记在数据目录外面，所以改完之后重启仍然有效。</p>
+        <div class="settings-row">
+          <input id="settings-dir" type="text" spellcheck="false" autocomplete="off">
+          <button type="button" id="settings-pick-dir" class="btn btn-secondary">选择</button>
+          <button type="button" id="settings-use-dir" class="btn btn-primary">使用此目录</button>
+          <button type="button" id="settings-reveal" class="btn btn-secondary">在访达中打开</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>回收站</h2>
+        <p class="hint">已删除的文档与表格会暂存在数据目录 <code>_trash/</code>，可恢复或彻底删除。</p>
+        <div id="settings-trash" class="trash-list"></div>
+        <button type="button" id="settings-trash-refresh" class="btn btn-secondary settings-btn">刷新回收站列表</button>
+      </section>
+
+      <section>
+        <h2>索引</h2>
+        <p class="hint">搜索索引可以随时删掉重建，文档仍以 Markdown 文件为准。</p>
+        <button type="button" id="settings-rebuild" class="btn btn-secondary settings-btn">重建索引</button>
+      </section>
+
+      <section>
+        <h2>备份</h2>
+        <p class="hint">导出打包整个数据目录。导入会把 zip 解包到下面的目录，并替换该目录里已有的知识库，然后切换过去。</p>
+        <div class="settings-row">
+          <button type="button" id="settings-export" class="btn btn-secondary settings-btn">导出备份（zip）</button>
+        </div>
+        <div class="settings-row">
+          <input id="settings-zip-target" type="text" spellcheck="false" autocomplete="off" placeholder="解包到此目录">
+          <button type="button" id="settings-pick-zip-target" class="btn btn-secondary">选择</button>
+          <label class="file-btn btn btn-secondary">
+            导入备份（zip）
+            <input id="settings-import-zip" type="file" accept=".zip,application/zip">
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h2>导入 Markdown 文件夹</h2>
+        <p class="hint">子目录成为层级。没有 frontmatter 的文件会自动补上，标题用文件名。知识库名用文件夹名。</p>
+        <div class="settings-row">
+          <input id="settings-md" type="text" spellcheck="false" autocomplete="off" placeholder="例如 ~/Documents/工作日报">
+          <button type="button" id="settings-pick-md" class="btn btn-secondary">选择</button>
+          <button type="button" id="settings-import-md" class="btn btn-primary">导入</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>迁移与备份</h2>
+        <ol class="migrate">
+          <li><strong>换电脑</strong>：退出应用 → 拷走整个数据目录 → 新电脑安装应用 → 首次启动选择该数据目录（或放回默认路径）→ 完成</li>
+          <li><code>.index.db</code> 缺失或损坏时自动重建（因此<strong>只拷 <code>kb-*/</code> 文件夹也能用</strong>，历史文件天然可迁移）</li>
+          <li>「导出备份（zip）」打包整个数据目录；「导入备份（zip）」解包到选定数据目录</li>
+          <li><strong>导入 Markdown 文件夹</strong>：把外部文件夹（例如 <code>~/Documents/工作日报</code>）导入为知识库；子目录 → 层级，无 frontmatter 的 .md 自动生成（标题 = 文件名）</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <div id="menu" class="menu" hidden></div>
+  <div id="format-menu" class="menu format-menu" hidden></div>
+  <div id="font-size-toolbar" class="menu font-size-toolbar" hidden></div>
+  <div id="text-color-toolbar" class="menu text-color-toolbar" hidden></div>
+  <div id="table-bg-menu" class="menu table-bg-menu" hidden></div>
+  <div id="table-fill-handle" class="table-fill-handle" hidden title="拖动填充"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <div id="first-run" class="dialog-backdrop" hidden>
+    <form id="first-run-form" class="dialog first-run-dialog">
+      <h2>数据放在哪里</h2>
+      <p>第一次使用时选定数据目录。换电脑时，选择拷过来的那个文件夹；也可以继续用下面这个位置。</p>
+      <p class="hint">默认位置：<span id="first-run-default"></span></p>
+      <input id="first-run-dir" type="text" spellcheck="false" autocomplete="off">
+      <div class="dialog-actions">
+        <button type="button" id="first-run-pick" class="btn btn-secondary">选择文件夹</button>
+        <button type="submit" class="btn btn-primary">使用此目录</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="history-dialog" class="dialog-backdrop" hidden>
+    <div class="dialog history-dialog">
+      <div class="settings-head">
+        <h2 id="history-dialog-title">历史版本</h2>
+        <button type="button" id="history-dialog-close" class="btn btn-secondary">关闭</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+      <article id="history-preview-body" class="history-preview preview" hidden></article>
+      <div class="dialog-actions">
+        <button type="button" id="history-restore" class="btn btn-primary" disabled>恢复此版本</button>
+      </div>
+    </div>
+  </div>
+
+  <aside id="ask-panel" class="ask-panel" hidden aria-label="问我的库">
+    <div class="ask-panel-head">
+      <div>
+        <h2 class="ask-panel-title">问我的库</h2>
+        <p id="ask-model-hint" class="ask-model-hint"></p>
+      </div>
+      <div class="ask-panel-actions">
+        <button type="button" id="ask-clear" class="btn btn-secondary btn-sm">清空</button>
+        <button type="button" id="ask-close" class="btn btn-secondary btn-sm">关闭</button>
+      </div>
+    </div>
+    <div id="ask-messages" class="ask-messages"></div>
+    <form id="ask-form" class="ask-form">
+      <textarea id="ask-input" rows="3" placeholder="输入问题，Enter 发送，Shift+Enter 换行" spellcheck="false"></textarea>
+      <button type="submit" id="ask-send" class="btn btn-primary">发送</button>
+    </form>
+  </aside>
+
+  <div id="kb-manage-dialog" class="dialog-backdrop" hidden>
+    <div class="dialog kb-manage-dialog">
+      <div class="settings-head">
+        <h2>知识库管理</h2>
+        <button type="button" id="kb-manage-close" class="btn btn-secondary">关闭</button>
+      </div>
+      <p class="hint">新建、重命名或删除知识库。删除将永久移除整个库及其全部文档，无法撤销。</p>
+      <div class="kb-manage-actions">
+        <button type="button" id="kb-manage-new" class="btn btn-primary">新建知识库</button>
+        <button type="button" id="kb-manage-rename" class="btn btn-secondary">重命名当前库</button>
+        <button type="button" id="kb-manage-delete" class="btn btn-secondary btn-text-danger">删除当前库</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="trash-dialog" class="dialog-backdrop" hidden>
+    <div class="dialog trash-dialog">
+      <div class="settings-head">
+        <h2>回收站</h2>
+        <button type="button" id="trash-dialog-close" class="btn btn-secondary">关闭</button>
+      </div>
+      <div id="trash-list" class="trash-list"></div>
+    </div>
+  </div>
+
+  <div id="dialog" class="dialog-backdrop" hidden>
+    <form id="dialog-form" class="dialog">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-message" hidden></p>
+      <input id="dialog-input" type="text" autocomplete="off">
+      <select id="dialog-select" hidden></select>
+      <div class="dialog-actions">
+        <button type="button" id="dialog-cancel" class="btn btn-secondary">取消</button>
+        <button type="submit" id="dialog-ok" class="btn btn-primary">确定</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/marked.min.js"></script>
+  <script src="/mermaid.min.js"></script>
+  <script src="/diagram-layout.min.js"></script>
+  <script src="/diagram-layout-bridge.js"></script>
+  <script src="/x6.min.js"></script>
+  <script src="/diagram-core.js"></script>
+  <script src="/wikilink-core.js"></script>
+  <script src="/fence-sanitize.js"></script>
+  <script src="/paste-sanitize.js"></script>
+  <script src="/md-serialize.js"></script>
+  <script src="/md-wysiwyg.js"></script>
+  <script src="/md-wysiwyg-table.js"></script>
+  <script src="/diagram-ui.js"></script>
+  <script src="/fill-series.js"></script>
+  <script src="/edit-shortcuts.js"></script>
+  <script src="/board-ui.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

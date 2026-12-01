@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.dmg
+.DS_Store
+*.log
+.index.db
+.index.db-*
+SPEC*.md
+PLAN.md
+AGENTS.md
+NET.md
+WRAPUP*.md
+scripts/

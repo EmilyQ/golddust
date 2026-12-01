@@ -1,0 +1,109 @@
+{
+  "name": "kb-system",
+  "version": "1.0.0",
+  "description": "本地知识库应用 金粉知识库",
+  "main": "src/main/index.js",
+  "scripts": {
+    "ensure-abi:node": "node tools/ensure-abi.js node",
+    "ensure-abi:electron": "node tools/ensure-abi.js electron",
+    "start": "npm run ensure-abi:electron && electron .",
+    "server": "npm run ensure-abi:node && node src/main/server.js",
+    "dist": "npm run bundle:diagram && npm run ensure-abi:electron && electron-builder install-app-deps && electron-builder --mac --win && node tools/postpack-check.js",
+    "gutter:test": "electron scripts/gutter-dom-test.js",
+    "spec:m8": "node scripts/spec-m8-test.js",
+    "spec:m10": "node scripts/spec-m10-test.js",
+    "spec:m12": "node scripts/spec-m12-test.js",
+    "spec:global-bundle": "node scripts/spec-global-bundle-test.js",
+    "spec:m13": "node scripts/spec-m13-test.js",
+    "spec-7i": "node scripts/spec-7i-test.js",
+    "spec:7i": "node scripts/spec-7i-test.js",
+    "test:ui": "npm run ensure-abi:node && node scripts/ui-test-suite.js",
+    "spec-7s": "node scripts/spec-7s-test.js",
+    "spec-7t": "node scripts/spec-7t-test.js",
+    "spec-7u": "node scripts/spec-7u-test.js",
+    "spec-7w": "node scripts/spec-7w-test.js",
+    "spec-7z": "node scripts/spec-7z-test.js",
+    "spec-paste-sanitize": "npm run ensure-abi:electron && electron scripts/spec-paste-sanitize-test.js",
+    "spec-8a": "npm run ensure-abi:electron && electron scripts/spec-8a-test.js",
+    "spec-8b": "node scripts/spec-8b-test.js",
+    "spec-9h": "node scripts/spec-9h-test.js",
+    "spec-9j": "node scripts/spec-9j-test.js",
+    "spec-9k": "node scripts/spec-9k-test.js",
+    "test": "npm run ensure-abi:node && node scripts/spec-global-bundle-test.js && node scripts/spec-7s-test.js && node scripts/spec-7t-test.js && node scripts/spec-7u-test.js && node scripts/spec-7w-test.js && node scripts/spec-7z-test.js && npm run spec-paste-sanitize && node scripts/spec-8b-test.js && npm run spec-8a && node scripts/spec-9h-test.js && node scripts/spec-9j-test.js && node scripts/spec-9k-test.js && node scripts/ui-test-suite.js",
+    "spec:m9": "node scripts/spec-m9-test.js",
+    "spec:m11": "node scripts/spec-m11-test.js",
+    "bundle:diagram": "node tools/bundle-diagram.js",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@antv/layout": "^0.3.25",
+    "@antv/x6": "^2.18.1",
+    "better-sqlite3": "^11.7.0",
+    "chokidar": "^4.0.3",
+    "docx": "^9.5.1",
+    "express": "^4.21.2",
+    "gray-matter": "^4.0.3",
+    "mammoth": "^1.9.0",
+    "marked": "^15.0.4",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0",
+    "playwright": "^1.49.1"
+  },
+  "build": {
+    "appId": "com.jinfen.kb",
+    "productName": "金粉知识库",
+    "copyright": "Copyright © 2026",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "build/tray-22.png"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**",
+      "node_modules/bindings/**",
+      "node_modules/file-uri-to-path/**"
+    ],
+    "npmRebuild": true,
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": null
+    },
+    "dmg": {
+      "title": "${productName} ${version}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName} Setup ${version}.${ext}"
+    }
+  }
+}
