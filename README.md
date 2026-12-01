@@ -44,7 +44,7 @@ Notes are plain Markdown with YAML frontmatter. Tables are Markdown + a JSON blo
 
 ## Quickstart
 
-**Desktop install** — download the `.dmg` (macOS) or `Setup .exe` (Windows) from Releases, or build from source:
+**Desktop install** — download the installer from the [Releases page](https://github.com/EmilyQ/golddust/releases) (direct: [macOS .dmg](https://github.com/EmilyQ/golddust/releases/download/v1.0.0/GoldDust-1.0.0-arm64.dmg) · [Windows Setup .exe](https://github.com/EmilyQ/golddust/releases/download/v1.0.0/GoldDust-Setup-1.0.0.exe)), or build from source:
 
 ```bash
 npm install

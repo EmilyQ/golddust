@@ -9,7 +9,7 @@
 
 ## 安装桌面版（推荐）
 
-从 `dist/` 取对应平台的安装包：
+从 [Releases 页面](https://github.com/EmilyQ/golddust/releases)下载对应平台的安装包(直链:[macOS dmg](https://github.com/EmilyQ/golddust/releases/download/v1.0.0/GoldDust-1.0.0-arm64.dmg) · [Windows 安装包](https://github.com/EmilyQ/golddust/releases/download/v1.0.0/GoldDust-Setup-1.0.0.exe)):
 
 | 平台 | 文件 | 说明 |
 |------|------|------|
